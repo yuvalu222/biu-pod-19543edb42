@@ -313,20 +313,20 @@
    <itunes:duration>3480</itunes:duration>
   </item>
   <item>
-   <title>יסודות מחשבת המערב | : קריאה: אפלטון, אפולוגיה</title>
-   <description>יסודות מחשבת המערב · קריאה: אפלטון, אפולוגיה</description>
-   <guid isPermaLink="false">book-873112201-apology-1796405967</guid>
-   <pubDate>Fri, 04 Dec 2026 09:56:00 +0200</pubDate>
-   <enclosure url="https://yuvalu222.github.io/biu-pod-19543edb42/audio/book-873112201-apology.m4a?v=1796405967" length="28393778" type="audio/mp4"/>
-   <itunes:duration>4500</itunes:duration>
-  </item>
-  <item>
    <title>מבוא לפסיכולוגיה התפתחותית א&#x27; | שיעור: שיעור 8: התפתחות קוגניטיבית</title>
    <description>מבוא לפסיכולוגיה התפתחותית א&#x27; · שיעור · שיעור 8: התפתחות קוגניטיבית · תאריך: 2026-11-30</description>
    <guid isPermaLink="false">u-876010701-L8-1796418030</guid>
-   <pubDate>Fri, 04 Dec 2026 09:58:00 +0200</pubDate>
+   <pubDate>Fri, 04 Dec 2026 09:57:00 +0200</pubDate>
    <enclosure url="https://yuvalu222.github.io/biu-pod-19543edb42/audio/u-876010701-L8.m4a?v=1796418030" length="11177996" type="audio/mp4"/>
    <itunes:duration>1740</itunes:duration>
+  </item>
+  <item>
+   <title>יסודות מחשבת המערב | : קריאה: אפלטון, אפולוגיה</title>
+   <description>יסודות מחשבת המערב · קריאה: אפלטון, אפולוגיה</description>
+   <guid isPermaLink="false">book-873112201-apology-1796420029</guid>
+   <pubDate>Fri, 04 Dec 2026 09:58:00 +0200</pubDate>
+   <enclosure url="https://yuvalu222.github.io/biu-pod-19543edb42/audio/book-873112201-apology.m4a?v=1796420029" length="31949536" type="audio/mp4"/>
+   <itunes:duration>5040</itunes:duration>
   </item>
  </channel>
 </rss>
