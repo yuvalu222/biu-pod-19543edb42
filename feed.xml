@@ -328,5 +328,13 @@
    <enclosure url="https://yuvalu222.github.io/biu-pod-19543edb42/audio/book-873112201-apology.m4a?v=1796420029" length="31949536" type="audio/mp4"/>
    <itunes:duration>5040</itunes:duration>
   </item>
+  <item>
+   <title>יסודות מחשבת המערב | : קריאה: יוחנן גלוקר, ההצטיינות והאדם הטוב</title>
+   <description>יסודות מחשבת המערב · קריאה: יוחנן גלוקר, ההצטיינות והאדם הטוב</description>
+   <guid isPermaLink="false">book-873112201-glucker-excellence-1796422995</guid>
+   <pubDate>Sat, 05 Dec 2026 09:59:00 +0200</pubDate>
+   <enclosure url="https://yuvalu222.github.io/biu-pod-19543edb42/audio/book-873112201-glucker-excellence.m4a?v=1796422995" length="19453631" type="audio/mp4"/>
+   <itunes:duration>3060</itunes:duration>
+  </item>
  </channel>
 </rss>
