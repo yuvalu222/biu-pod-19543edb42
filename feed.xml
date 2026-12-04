@@ -336,5 +336,13 @@
    <enclosure url="https://yuvalu222.github.io/biu-pod-19543edb42/audio/book-873112201-glucker-excellence.m4a?v=1796422995" length="19453631" type="audio/mp4"/>
    <itunes:duration>3060</itunes:duration>
   </item>
+  <item>
+   <title>יסודות מחשבת המערב | : קריאה: דן מישר, האויב – אפלטון</title>
+   <description>יסודות מחשבת המערב · קריאה: דן מישר, האויב – אפלטון</description>
+   <guid isPermaLink="false">book-873112201-mishar-1796424259</guid>
+   <pubDate>Sat, 05 Dec 2026 10:00:00 +0200</pubDate>
+   <enclosure url="https://yuvalu222.github.io/biu-pod-19543edb42/audio/book-873112201-mishar.m4a?v=1796424259" length="7221145" type="audio/mp4"/>
+   <itunes:duration>1140</itunes:duration>
+  </item>
  </channel>
 </rss>
