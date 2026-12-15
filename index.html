@@ -821,7 +821,7 @@ async function alPost(o){try{await fetch('https://ntfy.sh/'+AL.topic,{method:'PO
 function alKey(b){const p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))}
 async function alSub(ask){
   if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return 'nosupport';
-  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  const reg=await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),6000))]);if(!reg)return 'nosupport';let sub=await reg.pushManager.getSubscription();
   if(!sub){if(!ask)return Notification.permission==='denied'?'denied':'none';
     const p=await Notification.requestPermission();if(p!=='granted')return 'denied';
     sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:alKey(AL.key)})}
