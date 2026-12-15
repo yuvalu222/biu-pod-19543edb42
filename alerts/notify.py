@@ -1,0 +1,120 @@
+"""שולח התראת push לטלפון על שיעור שבוטל: מיום לפני השיעור (מ-08:00) ועד שעת השיעור, כל שעה, עד שיובל לוחץ "אישרתי".
+רץ ב-GitHub Actions (alerts.yml). ההתראות עצמן: alerts.json (נבנה במחשב ע"י tools/build_alerts.py).
+מינויים ואישורים מגיעים מהאפליקציה דרך נושא ntfy, ונשמרים בענף alerts-state (לא ב-main, כדי לא להתנגש בדחיפות מהמחשב)."""
+import base64
+import datetime as dt
+import json
+import os
+import sys
+import urllib.request
+from zoneinfo import ZoneInfo
+
+from pywebpush import WebPushException, webpush
+
+TZ = ZoneInfo("Asia/Jerusalem")
+REPO = os.environ["GITHUB_REPOSITORY"]
+TOKEN = os.environ["GITHUB_TOKEN"]
+TOPIC = os.environ["ALERTS_TOPIC"]
+BRANCH = "alerts-state"
+FORCE = os.environ.get("FORCE_TEST") == "1"
+
+
+def gh(method, path, body=None):
+    req = urllib.request.Request(f"https://api.github.com/repos/{REPO}{path}", method=method,
+                                 data=json.dumps(body).encode() if body is not None else None,
+                                 headers={"Authorization": f"Bearer {TOKEN}", "Accept": "application/vnd.github+json"})
+    try:
+        with urllib.request.urlopen(req) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        raise
+
+
+def load_state():
+    f = gh("GET", f"/contents/state.json?ref={BRANCH}")
+    if not f:
+        return {"subs": [], "acks": [], "sent": {}}, None
+    return json.loads(base64.b64decode(f["content"])), f["sha"]
+
+
+def save_state(st, sha):
+    if not gh("GET", f"/branches/{BRANCH}"):
+        main = gh("GET", "/git/ref/heads/main")
+        gh("POST", "/git/refs", {"ref": f"refs/heads/{BRANCH}", "sha": main["object"]["sha"]})
+    body = {"message": "alerts state", "branch": BRANCH,
+            "content": base64.b64encode(json.dumps(st, ensure_ascii=False, indent=1).encode()).decode()}
+    if sha:
+        body["sha"] = sha
+    gh("PUT", "/contents/state.json", body)
+
+
+def poll_ntfy(st):
+    """מינויים ואישורים מהאפליקציה (ntfy שומר 12 שעות; הריצה כל שעה)."""
+    with urllib.request.urlopen(f"https://ntfy.sh/{TOPIC}/json?poll=1&since=all", timeout=30) as r:
+        lines = r.read().decode().splitlines()
+    ends = {s["endpoint"] for s in st["subs"]}
+    for ln in lines:
+        try:
+            m = json.loads(json.loads(ln).get("message") or "{}")
+        except ValueError:
+            continue
+        if m.get("t") == "sub" and m.get("sub", {}).get("endpoint") and m["sub"]["endpoint"] not in ends:
+            st["subs"].append(m["sub"])
+            ends.add(m["sub"]["endpoint"])
+            print("new subscription")
+        elif m.get("t") == "ack" and m.get("id") and m["id"] not in st["acks"]:
+            st["acks"].append(m["id"])
+            print("ack", m["id"])
+
+
+def due(a, now):
+    """פעיל מיום לפני השיעור ב-08:00 ועד תחילת השיעור; בלי התראות בין 23:00 ל-07:00."""
+    day = dt.date.fromisoformat(a["date"])
+    h, mi = map(int, a.get("start", "08:00").split(":"))
+    start = dt.datetime.combine(day, dt.time(h, mi), TZ)
+    begin = dt.datetime.combine(day - dt.timedelta(days=1), dt.time(8, 0), TZ)
+    return begin <= now < start and 7 <= now.hour < 23
+
+
+def send(sub, payload, priv):
+    try:
+        webpush(sub, json.dumps(payload, ensure_ascii=False), vapid_private_key=priv,
+                vapid_claims={"sub": "https://yuvalu222.github.io/biu-pod-19543edb42/"},
+                ttl=3600, headers={"Urgency": "high"})
+        return True
+    except WebPushException as e:
+        code = e.response.status_code if e.response is not None else None
+        print("push failed", code, str(e)[:200])
+        return code not in (404, 410)  # מינוי שפג – מוחקים
+
+
+def main():
+    priv = "vapid.pem"
+    open(priv, "w").write(os.environ["VAPID_PRIVATE_PEM"])
+    st, sha = load_state()
+    before = json.dumps(st, sort_keys=True)
+    poll_ntfy(st)
+    alerts = json.load(open("alerts.json", encoding="utf-8")).get("alerts", [])
+    now = dt.datetime.now(TZ)
+    todo = [a for a in alerts if a["id"] not in st["acks"] and due(a, now)]
+    if FORCE:
+        todo = [{"id": "test", "title": "בדיקה: ככה תיראה התראה על שיעור שבוטל", "body": "אפשר ללחוץ ולאשר", "date": now.date().isoformat()}]
+    print(f"{now:%d.%m %H:%M} subs={len(st['subs'])} alerts={len(alerts)} due={len(todo)}")
+    for a in todo:
+        tomorrow = a["date"] != now.date().isoformat()
+        payload = {"id": a["id"], "title": ("מחר: " if tomorrow else "היום: ") + a["title"],
+                   "body": a.get("body", "") + "\nלחץ כדי לאשר שראית", "url": f"./?ack={a['id']}"}
+        st["subs"] = [s for s in st["subs"] if send(s, payload, priv)]
+        st["sent"][a["id"]] = st["sent"].get(a["id"], 0) + 1
+    if json.dumps(st, sort_keys=True) != before:
+        save_state(st, sha)
+        print("state saved")
+    if todo and not st["subs"]:
+        print("::warning::יש התראה, אבל אין טלפון רשום להתראות")
+        sys.exit(0)
+
+
+if __name__ == "__main__":
+    main()

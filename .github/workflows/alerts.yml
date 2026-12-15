@@ -1,0 +1,34 @@
+name: alerts
+on:
+  schedule:
+    - cron: "2 * * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "send a test push now"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency: alerts
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            alerts
+            alerts.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pywebpush
+      - run: python alerts/notify.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VAPID_PRIVATE_PEM: ${{ secrets.VAPID_PRIVATE_PEM }}
+          ALERTS_TOPIC: biu-alerts-96835321b9a4f5c15a2f20ec
+          FORCE_TEST: ${{ inputs.test && '1' || '0' }}
