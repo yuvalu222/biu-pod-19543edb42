@@ -62,6 +62,7 @@ def poll_ntfy(st):
             continue
         if m.get("t") == "sub" and m.get("sub", {}).get("endpoint") and m["sub"]["endpoint"] not in ends:
             st["subs"].append(m["sub"])
+            st.setdefault("welcome", []).append(m["sub"]["endpoint"])
             ends.add(m["sub"]["endpoint"])
             print("new subscription")
         elif m.get("t") == "ack" and m.get("id") and m["id"] not in st["acks"]:
@@ -101,6 +102,10 @@ def main():
     todo = [a for a in alerts if a["id"] not in st["acks"] and due(a, now)]
     if FORCE:
         todo = [{"id": "test", "title": "בדיקה: ככה תיראה התראה על שיעור שבוטל", "body": "אפשר ללחוץ ולאשר", "date": now.date().isoformat()}]
+    for s in [x for x in st["subs"] if x["endpoint"] in st.get("welcome", [])]:
+        send(s, {"id": "welcome", "title": "ההתראות על ביטולי שיעורים פעילות",
+                 "body": "מעכשיו: התראה כל שעה מיום לפני שיעור שבוטל, עד שתאשר שראית", "url": "./"}, priv)
+    st["welcome"] = []
     print(f"{now:%d.%m %H:%M} subs={len(st['subs'])} alerts={len(alerts)} due={len(todo)}")
     for a in todo:
         tomorrow = a["date"] != now.date().isoformat()
