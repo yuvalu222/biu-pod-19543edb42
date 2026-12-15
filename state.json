@@ -11,10 +11,12 @@
  "acks": [
   "876010301-2026-12-15",
   "test",
-  "qa-test"
+  "qa-test",
+  "qa-test2"
  ],
  "sent": {
   "test": 2
  },
- "welcome": []
+ "welcome": [],
+ "last": {}
 }
