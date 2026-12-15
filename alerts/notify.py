@@ -103,6 +103,9 @@ def main():
     alerts = json.load(open("alerts.json", encoding="utf-8")).get("alerts", [])
     now = dt.datetime.now(TZ)
     todo = [a for a in alerts if a["id"] not in st["acks"] and due(a, now)]
+    # רץ פעמיים בשעה (גיבוי לריצות שגיטהאב מפיל); לא שולחים שוב אם נשלח לפני פחות מ-50 דקות
+    last = st.setdefault("last", {})
+    todo = [a for a in todo if now.timestamp() - last.get(a["id"], 0) >= 50 * 60]
     if FORCE:
         todo = [{"id": "test", "title": "בדיקה: ככה תיראה התראה על שיעור שבוטל", "body": "אפשר ללחוץ ולאשר", "date": now.date().isoformat()}]
     for s in [x for x in st["subs"] if x["endpoint"] in st.get("welcome", [])]:
@@ -116,6 +119,7 @@ def main():
                    "body": a.get("body", "") + "\nלחץ כדי לאשר שראית", "url": f"./?ack={a['id']}"}
         st["subs"] = [s for s in st["subs"] if send(s, payload, priv)]
         st["sent"][a["id"]] = st["sent"].get(a["id"], 0) + 1
+        last[a["id"]] = now.timestamp()
     if json.dumps(st, sort_keys=True) != before:
         save_state(st, sha)
         print("state saved")
