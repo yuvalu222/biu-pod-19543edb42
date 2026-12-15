@@ -82,13 +82,16 @@ def due(a, now):
 def send(sub, payload, priv):
     try:
         webpush(sub, json.dumps(payload, ensure_ascii=False), vapid_private_key=priv,
-                vapid_claims={"sub": "https://yuvalu222.github.io/biu-pod-19543edb42/"},
+                vapid_claims={"sub": "mailto:biu-pod-alerts@users.noreply.github.com"},
                 ttl=3600, headers={"Urgency": "high"})
         return True
     except WebPushException as e:
         code = e.response.status_code if e.response is not None else None
         print("push failed", code, str(e)[:200])
         return code not in (404, 410)  # מינוי שפג – מוחקים
+    except Exception as e:  # תקלה אחרת לא מוחקת מינוי ולא מפילה את שמירת המצב
+        print("push error", type(e).__name__, str(e)[:200])
+        return True
 
 
 def main():
