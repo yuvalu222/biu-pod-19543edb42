@@ -1,6 +1,16 @@
 {
- "subs": [],
- "acks": [],
+ "subs": [
+  {
+   "endpoint": "https://web.push.apple.com/QOdyJw7pLX1Jd7TieXNk0ST771QCzOJxgfcMXGked9BfmqXfBdvJGcw3WQqP2Y0FRjWu3_aVfs0PlBmGqXelX-_Y6ji2gKtMPnPf5lSMxiHfcutaVl4fdzLyMiY4vQLWMVdwNWQpw6jSdM2D0uv7oxpxRVa4dsC4BCGxPyM7Dxs",
+   "keys": {
+    "p256dh": "BHAEj74GYnnPCCiNuuUCZbWd-VxJ_Obo2iLnPS8vC7Vol7TMpjIKlf0rmSeLfF74xpjaAjhY8dpd05SzSaVPo34",
+    "auth": "MOeYwKQy4t2gSQUfLfVSSg"
+   }
+  }
+ ],
+ "acks": [
+  "876010301-2026-12-15"
+ ],
  "sent": {},
  "welcome": []
 }
