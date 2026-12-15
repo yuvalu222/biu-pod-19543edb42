@@ -379,6 +379,17 @@ const I = {
 };
 const KIND={quiz:'לקראת בוחן',lesson:'שיעור',summary:'סיכום',deep:'שיעור',book:'מהספר'};
 const REQ='https://claude.ai/artifact/144aD6unSH2psfjCdadoiC';
+const BUILD='20261215104200';
+// דיווח תקלות מהטלפון (QA 15.12): נשלח לאותו נושא ntfy של ההתראות, בלי פרטים אישיים
+let repN=0;function repErr(e,kind){if(repN++>5)return;try{fetch('https://ntfy.sh/biu-alerts-96835321b9a4f5c15a2f20ec',{method:'POST',body:JSON.stringify({t:kind||'err',v:BUILD,m:String(e&&e.message||e).slice(0,300),s:String(e&&e.stack||'').slice(0,600),ua:navigator.userAgent,sa:!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone),u:location.search})}).catch(()=>{})}catch(x){}}
+addEventListener('error',ev=>repErr(ev.error||ev.message));addEventListener('unhandledrejection',ev=>repErr(ev.reason,'rej'));
+// גרסה חדשה באתר → רענון (באייפון האפליקציה נשארת בזיכרון ולא מתרעננת לבד). לא באמצע ניגון.
+async function checkVersion(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;
+  if(v&&v!==BUILD){if(sessionStorage.getItem('reloadedFor')===v)return;sessionStorage.setItem('reloadedFor',v);const a=document.getElementById('audio');if(a&&!a.paused){a.addEventListener('pause',()=>location.reload(),{once:true});return}location.reload()}}catch(e){}}
+addEventListener('visibilitychange',()=>{if(!document.hidden){checkVersion();navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(g=>g&&g.update()).catch(()=>{})}});
+addEventListener('pageshow',ev=>{if(ev.persisted)checkVersion()});
+setTimeout(()=>{const m=document.getElementById('main');if(m&&!m.children.length){repErr('empty main after 5s','empty');try{render()}catch(e){repErr(e)}
+  if(!m.children.length){m.innerHTML='<p style="padding:24px;text-align:center">משהו לא נטען. <button type="button" onclick="location.reload()" style="min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--primary);color:#fff;font:inherit;font-weight:700">רענון</button></p>'}}},5000);
 const $=s=>document.querySelector(s), audio=$('#audio');
 const S={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let pos=S.get('pos',{}), done=S.get('done',{}), view='home', courseOpen=null, cur=null, saved=new Set(), dling={}, blobUrl=null;
@@ -812,7 +823,8 @@ let deferredPrompt=null; addEventListener('beforeinstallprompt',ev=>{ev.preventD
 function goHash(){const id=decodeURIComponent(location.hash.slice(1));const e=byId[id];if(!e)return;view='courses';courseOpen=e.course;render();const r=document.getElementById('ep-'+id);if(r){r.scrollIntoView({block:'center'});r.querySelector('.tx').focus()}}
 addEventListener('hashchange',goHash);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-loadSaved().then(()=>{render();goHash();const last=byId[S.get('last')];if(last&&!cur){cur=last;document.body.classList.add('has-cur');srcFor(last).then(s=>{audio.src=s;audio.addEventListener('loadedmetadata',()=>{const p=pos[last.id];if(p)audio.currentTime=p},{once:true})});setupSession(last);paintPlayer()}});
+try{render()}catch(e){repErr(e)}
+Promise.race([loadSaved(),new Promise(r=>setTimeout(r,4000))]).then(()=>{render();goHash();const last=byId[S.get('last')];if(last&&!cur){cur=last;document.body.classList.add('has-cur');srcFor(last).then(s=>{audio.src=s;audio.addEventListener('loadedmetadata',()=>{const p=pos[last.id];if(p)audio.currentTime=p},{once:true})});setupSession(last);paintPlayer()}});
 // התראות על שיעורים שבוטלו (יובל 15.12: "יום לפני השיעור שבוטל אני אקבל התראה כל שעה עד שאני לוחץ אישור").
 // השליחה: GitHub Actions כל שעה (alerts/notify.py). מינוי ואישור עוברים דרך ntfy לפעולה הזו.
 const AL={key:'BAw6poCgacPSx8_AgBCBn9puFANzKQ4wjTz70wDeMqxoyPF4DeA5rJK6z71FitZ_b1CWFLr4mbYirEumSDJSjQ4',topic:'biu-alerts-96835321b9a4f5c15a2f20ec'};
@@ -852,7 +864,8 @@ async function renderAlerts(){
       bt.onclick=async()=>{bt.disabled=true;const r=await alSub(true);toast(r==='ok'?'ההתראות פעילות':'ההתראות לא הופעלו');renderAlerts()};d.append(bt)}
     box.append(d)}
 }
-navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.ack){alAck(e.data.ack).then(renderAlerts)}});
+navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.ack){alAck(e.data.ack).then(()=>{renderAlerts();scrollTo(0,0);toast('אושר. לא יגיעו עוד התראות על הביטול הזה')});checkVersion()}});
+if(new URLSearchParams(location.search).get('ack'))repErr('opened from notification','open');checkVersion();
 renderAlerts();addEventListener('visibilitychange',()=>{if(!document.hidden)renderAlerts()});
 </script>
 </body>
