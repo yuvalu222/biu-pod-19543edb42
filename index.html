@@ -311,6 +311,7 @@ nav.tabs .badge.live{background:#1FA855;min-width:10px;height:10px;padding:0;top
 #alerts .al b{font-size:1.05rem;color:#9C3A00}
 #alerts .al span{color:var(--fg);white-space:pre-line}
 #alerts .al button,#alerts .en button{align-self:flex-start;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#E8590C;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+#alerts .al .ok{font-style:normal;font-weight:600;color:#2B7A3D}
 #alerts .en{background:var(--surface);border:1px dashed var(--line);border-radius:16px;padding:12px 16px;display:flex;flex-direction:column;gap:8px;color:var(--muted)}
 #alerts .en button{background:var(--primary)}
 </style>
@@ -379,7 +380,7 @@ const I = {
 };
 const KIND={quiz:'לקראת בוחן',lesson:'שיעור',summary:'סיכום',deep:'שיעור',book:'מהספר'};
 const REQ='https://claude.ai/artifact/144aD6unSH2psfjCdadoiC';
-const BUILD='20261215104200';
+const BUILD='20261215104646';
 // דיווח תקלות מהטלפון (QA 15.12): נשלח לאותו נושא ntfy של ההתראות, בלי פרטים אישיים
 let repN=0;function repErr(e,kind){if(repN++>5)return;try{fetch('https://ntfy.sh/biu-alerts-96835321b9a4f5c15a2f20ec',{method:'POST',body:JSON.stringify({t:kind||'err',v:BUILD,m:String(e&&e.message||e).slice(0,300),s:String(e&&e.stack||'').slice(0,600),ua:navigator.userAgent,sa:!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone),u:location.search})}).catch(()=>{})}catch(x){}}
 addEventListener('error',ev=>repErr(ev.error||ev.message));addEventListener('unhandledrejection',ev=>repErr(ev.reason,'rej'));
@@ -845,12 +846,13 @@ async function renderAlerts(){
   if(q){await alAck(q);history.replaceState(null,'',location.pathname+location.hash);toast('אושר. לא יגיעו עוד התראות על הביטול הזה')}
   let A=[];try{const r=await fetch('alerts.json?t='+Date.now(),{cache:'no-store'});if(r.ok)A=(await r.json()).alerts||[]}catch(e){}
   const today=new Date().toLocaleDateString('sv');
-  const open=A.filter(a=>a.date>=today&&!alAcks().includes(a.id));
+  const open=A.filter(a=>a.date>=today); // גם אחרי אישור: נשאר ראשון במסך עד שהיום עבר (יובל 15.12)
   const box=$('#alerts');box.textContent='';
   for(const a of open){const d=document.createElement('div');d.className='al';
     const b=document.createElement('b');b.textContent='⚠️ '+a.title;const sp=document.createElement('span');sp.textContent=a.body||'';
-    const bt=document.createElement('button');bt.type='button';bt.textContent='ראיתי, אישור';bt.onclick=async()=>{bt.disabled=true;await alAck(a.id);renderAlerts()};
-    d.append(b,sp,bt);box.append(d)}
+    if(alAcks().includes(a.id)){const ok=document.createElement('i');ok.className='ok';ok.textContent='✓ אישרת. ההתראות על הביטול הזה הופסקו';d.append(b,sp,ok)}
+    else{const bt=document.createElement('button');bt.type='button';bt.textContent='ראיתי, אישור';bt.onclick=async()=>{bt.disabled=true;await alAck(a.id);renderAlerts()};d.append(b,sp,bt)}
+    box.append(d)}
   const st=await alSub(false);
   if(st!=='ok'){const d=document.createElement('div');d.className='en';
     const ios=/iphone|ipad/i.test(navigator.userAgent),solo=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
