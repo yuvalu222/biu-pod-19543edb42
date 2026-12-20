@@ -380,7 +380,7 @@ const I = {
 };
 const KIND={quiz:'לקראת בוחן',lesson:'שיעור',summary:'סיכום',deep:'שיעור',book:'מהספר'};
 const REQ='https://claude.ai/artifact/144aD6unSH2psfjCdadoiC';
-const BUILD='20261220205841';
+const BUILD='20261220211436';
 // דיווח תקלות מהטלפון (QA 15.12): נשלח לאותו נושא ntfy של ההתראות, בלי פרטים אישיים
 let repN=0;function repErr(e,kind){if(repN++>5)return;try{fetch('https://ntfy.sh/biu-alerts-96835321b9a4f5c15a2f20ec',{method:'POST',body:JSON.stringify({t:kind||'err',v:BUILD,m:String(e&&e.message||e).slice(0,300),s:String(e&&e.stack||'').slice(0,600),ua:navigator.userAgent,sa:!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone),u:location.search})}).catch(()=>{})}catch(x){}}
 addEventListener('error',ev=>repErr(ev.error||ev.message));addEventListener('unhandledrejection',ev=>repErr(ev.reason,'rej'));
@@ -482,6 +482,8 @@ function render(){
   main.append(el('a',{class:'reqcard',href:REQ,target:'_blank',rel:'noopener'},el('span',{class:'ic',html:I.spark}),el('span',{class:'tx'},el('b',{},'סיכום לפי בחירה'),el('span',{},'בוחרים שיעורים או תאריכים שכבר למדת, ומקבלים פרק סיכום')),el('span',{class:'ar',html:I.back})));
   const totalHeard=EP.filter(e=>done[e.id]).length;
   if(!cont.length&&!totalHeard)main.append(el('div',{class:'stat'},el('div',{},el('b',{},EP.length),el('span',{},'פרקים מוכנים')),el('div',{},el('b',{},courses.length),el('span',{},'קורסים')),el('div',{},el('b',{},Math.round(EP.reduce((a,e)=>a+(e.minutes||0),0)/60)),el('span',{},'שעות האזנה'))));
+  const task=EP.filter(e=>/מטלה/.test(e.lesson||'')||/מטלה/.test(e.span||''));
+  if(task.length)main.append(el('h2',{},'למטלות הקרובות'),list(task));
   const quiz=EP.filter(e=>e.kind==='quiz');
   if(quiz.length)main.append(el('h2',{},'לקראת הבחנים'),list(sortEps(quiz)));
   main.append(el('h2',{},el('span',{},'הקורסים שלך'),el('button',{type:'button',class:'lnk',onclick:()=>{view='courses';courseOpen=null;render();scrollTo(0,0)}},'לכל הקורסים')),
