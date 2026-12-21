@@ -33,14 +33,6 @@
    <itunes:duration>660</itunes:duration>
   </item>
   <item>
-   <title>יסודות מחשבת המערב | שיעור: הרצאה 2: אנכסימנדר ואנאכסימנס</title>
-   <description>יסודות מחשבת המערב · שיעור · הרצאה 2: אנכסימנדר ואנאכסימנס</description>
-   <guid isPermaLink="false">u-873112201-h2-1796137790</guid>
-   <pubDate>Mon, 16 Nov 2026 09:20:00 +0200</pubDate>
-   <enclosure url="https://yuvalu222.github.io/biu-pod-19543edb42/audio/u-873112201-h2.m4a?v=1796137790" length="4254898" type="audio/mp4"/>
-   <itunes:duration>660</itunes:duration>
-  </item>
-  <item>
    <title>מבוא לפסיכולוגיה פיזיולוגית א&#x27; | שיעור: שיעור 2: תאי מערכת העצבים - מבנה ותפקוד</title>
    <description>מבוא לפסיכולוגיה פיזיולוגית א&#x27; · שיעור · שיעור 2: תאי מערכת העצבים - מבנה ותפקוד · תאריך: 2026-10-20</description>
    <guid isPermaLink="false">u-876010301-L2-1796137237</guid>
@@ -297,22 +289,6 @@
    <itunes:duration>780</itunes:duration>
   </item>
   <item>
-   <title>יסודות מחשבת המערב | שיעור: הרצאה 8: אנאכסגוראס</title>
-   <description>יסודות מחשבת המערב · שיעור · הרצאה 8: אנאכסגוראס</description>
-   <guid isPermaLink="false">u-873112201-h8-1796445597</guid>
-   <pubDate>Mon, 16 Nov 2026 10:02:00 +0200</pubDate>
-   <enclosure url="https://yuvalu222.github.io/biu-pod-19543edb42/audio/u-873112201-h8.m4a?v=1796445597" length="3297095" type="audio/mp4"/>
-   <itunes:duration>480</itunes:duration>
-  </item>
-  <item>
-   <title>יסודות מחשבת המערב | שיעור: הרצאה 9: דמוקריטוס</title>
-   <description>יסודות מחשבת המערב · שיעור · הרצאה 9: דמוקריטוס</description>
-   <guid isPermaLink="false">u-873112201-h9-1796445609</guid>
-   <pubDate>Mon, 16 Nov 2026 10:03:00 +0200</pubDate>
-   <enclosure url="https://yuvalu222.github.io/biu-pod-19543edb42/audio/u-873112201-h9.m4a?v=1796445609" length="4299442" type="audio/mp4"/>
-   <itunes:duration>660</itunes:duration>
-  </item>
-  <item>
    <title>יסודות מחשבת המערב | שיעור: שיעור 1: הקדמה: מהי פילוסופיה, המיתוס, מילטוס ותאליס</title>
    <description>יסודות מחשבת המערב · שיעור · שיעור 1: הקדמה: מהי פילוסופיה, המיתוס, מילטוס ותאליס</description>
    <guid isPermaLink="false">u-873112201-L1-1797800218</guid>
@@ -335,6 +311,30 @@
    <pubDate>Mon, 21 Dec 2026 10:09:00 +0200</pubDate>
    <enclosure url="https://yuvalu222.github.io/biu-pod-19543edb42/audio/u-873112201-L9.m4a?v=1797811705" length="11515645" type="audio/mp4"/>
    <itunes:duration>1800</itunes:duration>
+  </item>
+  <item>
+   <title>יסודות מחשבת המערב | שיעור: שיעור 2: אנאכסימנדרוס ואנאכסימנס (וסיכום המילטים)</title>
+   <description>יסודות מחשבת המערב · שיעור · שיעור 2: אנאכסימנדרוס ואנאכסימנס (וסיכום המילטים)</description>
+   <guid isPermaLink="false">u-873112201-L2-1797828093</guid>
+   <pubDate>Mon, 21 Dec 2026 10:10:00 +0200</pubDate>
+   <enclosure url="https://yuvalu222.github.io/biu-pod-19543edb42/audio/u-873112201-L2.m4a?v=1797828093" length="15889188" type="audio/mp4"/>
+   <itunes:duration>2520</itunes:duration>
+  </item>
+  <item>
+   <title>יסודות מחשבת המערב | שיעור: שיעור 7: הסופיסטים</title>
+   <description>יסודות מחשבת המערב · שיעור · שיעור 7: הסופיסטים</description>
+   <guid isPermaLink="false">u-873112201-L7-1797828161</guid>
+   <pubDate>Mon, 21 Dec 2026 10:12:00 +0200</pubDate>
+   <enclosure url="https://yuvalu222.github.io/biu-pod-19543edb42/audio/u-873112201-L7.m4a?v=1797828161" length="10556892" type="audio/mp4"/>
+   <itunes:duration>1680</itunes:duration>
+  </item>
+  <item>
+   <title>יסודות מחשבת המערב | שיעור: שיעור 12: אפלטון: המדינה (פוליטיאה) ומשל המערה</title>
+   <description>יסודות מחשבת המערב · שיעור · שיעור 12: אפלטון: המדינה (פוליטיאה) ומשל המערה</description>
+   <guid isPermaLink="false">u-873112201-L12-1797828196</guid>
+   <pubDate>Mon, 21 Dec 2026 10:13:00 +0200</pubDate>
+   <enclosure url="https://yuvalu222.github.io/biu-pod-19543edb42/audio/u-873112201-L12.m4a?v=1797828196" length="15833972" type="audio/mp4"/>
+   <itunes:duration>2520</itunes:duration>
   </item>
  </channel>
 </rss>
