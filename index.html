@@ -24,7 +24,9 @@
   --accent:#2F5BFF; --accent-2:#E8EDFF; --good:#11875D; --good-2:#E1F4EB; --warn:#B4530A; --warn-2:#FDEFD9;
   --shadow:0 1px 2px rgba(27,27,34,.05),0 6px 20px rgba(27,27,34,.06); --shadow-lg:0 16px 44px rgba(27,27,34,.18);
   --font:"Rubik","Heebo","Segoe UI",system-ui,sans-serif; color-scheme:light}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation} /* manipulation = בלי זום בהקשה כפולה באייפון (24.12) */
+.viewer *{touch-action:none}
+#upd{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:60;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--fg);color:#fff;font:inherit;font-weight:600;box-shadow:var(--shadow-lg);white-space:nowrap}
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--font)}
 body{padding-bottom:calc(158px + env(safe-area-inset-bottom))}
@@ -381,13 +383,15 @@ const I = {
 };
 const KIND={quiz:'לקראת בוחן',lesson:'שיעור',summary:'סיכום',deep:'שיעור',book:'מהספר'};
 const REQ='https://claude.ai/artifact/144aD6unSH2psfjCdadoiC';
-const BUILD='20261224163641';
+const BUILD='20261224171101';
 // דיווח תקלות מהטלפון (QA 15.12): נשלח לאותו נושא ntfy של ההתראות, בלי פרטים אישיים
 let repN=0;function repErr(e,kind){if(repN++>5)return;try{fetch('https://ntfy.sh/biu-alerts-96835321b9a4f5c15a2f20ec',{method:'POST',body:JSON.stringify({t:kind||'err',v:BUILD,m:String(e&&e.message||e).slice(0,300),s:String(e&&e.stack||'').slice(0,600),ua:navigator.userAgent,sa:!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone),u:location.search})}).catch(()=>{})}catch(x){}}
 addEventListener('error',ev=>repErr(ev.error||ev.message));addEventListener('unhandledrejection',ev=>repErr(ev.reason,'rej'));
 // גרסה חדשה באתר → רענון (באייפון האפליקציה נשארת בזיכרון ולא מתרעננת לבד). לא באמצע ניגון.
 async function checkVersion(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;
-  if(v&&v!==BUILD){if(sessionStorage.getItem('reloadedFor')===v)return;sessionStorage.setItem('reloadedFor',v);const a=document.getElementById('audio');if(a&&!a.paused){a.addEventListener('pause',()=>location.reload(),{once:true});return}location.reload()}}catch(e){}}
+  if(v&&v!==BUILD){if(sessionStorage.getItem('reloadedFor')===v)return;const a=document.getElementById('audio');if((a&&!a.paused)||holding()){showUpd(v);return}sessionStorage.setItem('reloadedFor',v);location.reload()}}catch(e){}}
+// בזמן ניגון או השהיה לא מרעננים לבד (רענון מוחק את הנגן ממסך הנעילה, 24.12), רק מציעים כפתור
+function showUpd(v){if(document.getElementById('upd'))return;const b=document.createElement('button');b.id='upd';b.type='button';b.textContent='יש עדכון באפליקציה. לרענון';b.onclick=()=>{sessionStorage.setItem('reloadedFor',v);location.reload()};document.body.append(b)}
 addEventListener('visibilitychange',()=>{if(!document.hidden){checkVersion();navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(g=>g&&g.update()).catch(()=>{})}});
 addEventListener('pageshow',ev=>{if(ev.persisted)checkVersion()});
 setTimeout(()=>{const m=document.getElementById('main');if(m&&!m.children.length){repErr('empty main after 5s','empty');try{render()}catch(e){repErr(e)}
@@ -498,7 +502,7 @@ async function srcFor(e){
   return e.src+'?v='+e.v;
 }
 async function playEp(e,openFull){
-  if(cur&&cur.id===e.id){audio.paused?audio.play().catch(showErr):audio.pause();if(openFull)setFull(true);return}
+  if(cur&&cur.id===e.id){audio.paused?audio.play().catch(showErr):userPause();if(openFull)setFull(true);return}
   cur=e; S.set('last',e.id); document.body.classList.add('has-cur'); $('#err').hidden=true;
   audio.src=await srcFor(e); audio.playbackRate=S.get('rate',1);
   const start=done[e.id]?0:(pos[e.id]||0);
@@ -524,8 +528,27 @@ function paintPlayer(){
     (cur.errors||[]).forEach(er=>$('#topicsList').append(el('li',{class:'miss'},'תיקון: '+er)));}
 }
 function setFull(o){document.body.classList.toggle('full-open',o);if(o)$('#closeFull').focus()}
+// אייפון (יובל 24.12: "כמו ספוטיפיי, שיישאר מוצמד גם כשעצרתי"): iOS מקפיא אפליקציית רשת שלא משמיעה כלום ומוריד אותה ממסך הנעילה.
+// לכן בהשהיה של המשתמש מתנגן קובץ דממה בלולאה, עד שממשיכים או עד 3 שעות (סוללה).
+// רק בהשהיה מכוונת: אם שיחה או אפליקציה אחרת עצרו את הניגון, לא מתחרים איתן על השמע.
+const HOLD_MAX=3*3600e3; let hold=null, holdAt=0, holdPos=0;
+const holding=()=>!!hold&&!hold.paused;
+function holdEl(){
+  if(hold)return hold;
+  const r=8000,n=r*60,b=new Uint8Array(44+n).fill(128),d=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};
+  w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,r,true);d.setUint32(28,r,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,n,true);
+  hold=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'}))); hold.loop=true;
+  hold.addEventListener('playing',()=>{if(!audio.paused){hold.pause();return}msState('paused');msPos()});
+  hold.addEventListener('timeupdate',()=>{if(Date.now()-holdAt>HOLD_MAX){hold.pause();return}if(Date.now()-holdPos>5000){holdPos=Date.now();msPos()}});
+  return hold;
+}
+function userPause(){if(IOS&&cur&&!audio.paused){holdAt=Date.now();holdEl().play().catch(()=>{})}audio.pause()}
+function msState(v){if('mediaSession' in navigator)try{navigator.mediaSession.playbackState=v}catch(x){}}
+function msPos(){const d=audio.duration;if('mediaSession' in navigator&&navigator.mediaSession.setPositionState&&d&&isFinite(d)){try{navigator.mediaSession.setPositionState({duration:d,position:Math.min(audio.currentTime,d),playbackRate:audio.playbackRate})}catch(x){}}}
+audio.addEventListener('playing',()=>{if(holding())hold.pause()});
+audio.addEventListener('play',()=>msState('playing')); audio.addEventListener('pause',()=>msState('paused'));
 function setupSession(e){if(!('mediaSession' in navigator))return;navigator.mediaSession.metadata=new MediaMetadata({title:e.title,artist:e.course,album:'הפודקאסטים שלי',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
-  const ms=navigator.mediaSession; ms.setActionHandler('play',()=>audio.play()); ms.setActionHandler('pause',()=>audio.pause());
+  const ms=navigator.mediaSession; ms.setActionHandler('play',()=>audio.play().catch(showErr)); ms.setActionHandler('pause',()=>{if(audio.paused){if(holding())hold.pause()}else userPause()});
   ms.setActionHandler('seekbackward',()=>audio.currentTime=Math.max(0,audio.currentTime-15)); ms.setActionHandler('seekforward',()=>audio.currentTime+=30);
   try{ms.setActionHandler('seekto',d=>{audio.currentTime=d.seekTime})}catch(x){} try{ms.setActionHandler('nexttrack',playNext)}catch(x){}}
 function playNext(){if(!cur)return;const l=sortEps(EP.filter(e=>e.course===cur.course));const i=l.findIndex(e=>e.id===cur.id);if(l[i+1])playEp(l[i+1]);else paintPlayer()}
@@ -762,7 +785,7 @@ audio.addEventListener('timeupdate',()=>{if(!cur)return;const t=audio.currentTim
   if(Math.floor(t)%5===0){pos[cur.id]=Math.floor(t);S.set('pos',pos);const ts=S.get('ts',{});ts[cur.id]=Date.now();S.set('ts',ts)}
   if(d&&t/d>0.95&&!done[cur.id]){done[cur.id]=true;S.set('done',done)}
   paintSlide(); syncViewer(); $('#miniBar').style.width=(d?t/d*100:0)+'%'; if(!seeking){sk.value=d?Math.round(t/d*1000):0;paintSeek()} $('#tCur').textContent=fmtT(t); $('#tDur').textContent='-'+fmtT(Math.max(0,d-t));
-  if('mediaSession' in navigator&&navigator.mediaSession.setPositionState&&d){try{navigator.mediaSession.setPositionState({duration:d,position:Math.min(t,d),playbackRate:audio.playbackRate})}catch(x){}}});
+  msPos()});
 audio.addEventListener('play',()=>{paintPlayer();updateCur()}); audio.addEventListener('pause',()=>{paintPlayer();updateCur();if(cur){pos[cur.id]=Math.floor(audio.currentTime);S.set('pos',pos)}});
 audio.addEventListener('ended',()=>{if(cur){done[cur.id]=true;S.set('done',done)}playNext()});
 audio.addEventListener('error',()=>showErr());
@@ -790,10 +813,11 @@ let osdT; function osd(txt){let o=$('#osd');if(!o){o=el('div',{id:'osd','aria-li
 function seekBy(s){if(!cur)return;const d=audio.duration||0;audio.currentTime=Math.max(0,Math.min(d?d-0.2:1e9,audio.currentTime+s));osd(Math.abs(s)+' שניות '+(s>0?'קדימה':'אחורה'));if(VW){VW.follow=true;syncViewer(true)}}
 function seekTo(f){if(!cur||!audio.duration)return;audio.currentTime=audio.duration*f;osd(Math.round(f*100)+'%');if(VW){VW.follow=true;syncViewer(true)}}
 function volBy(v){audio.muted=false;audio.volume=Math.max(0,Math.min(1,Math.round((audio.volume+v)*20)/20));S.set('vol',audio.volume);S.set('muted',false);osd('עוצמה '+Math.round(audio.volume*100)+'%')}
-function togglePlay(){if(!cur)return;if(audio.paused){audio.play().catch(showErr);osd('ניגון')}else{audio.pause();osd('השהיה')}}
+function togglePlay(){if(!cur)return;if(audio.paused){audio.play().catch(showErr);osd('ניגון')}else{userPause();osd('השהיה')}}
 // קליק עכבר על השקופית/העטיפה בנגן = ניגון/השהיה; קליק כפול = מסך מלא (כמו ביוטיוב). במגע: הקשה פותחת את השקופית כמו קודם.
 $('#fullCv').addEventListener('click',ev=>{if(ev.pointerType==='mouse'&&!ev.target.closest('.zm'))togglePlay()});
-$('#fullCv').addEventListener('dblclick',ev=>{if(ev.target.closest('.zm')||!cur)return;if(cur.slides&&cur.slides.length)openViewer(slideAt(cur,audio.currentTime||0),true)});
+let cvTouch=0; $('#fullCv').addEventListener('touchend',()=>{cvTouch=Date.now()},{passive:true});
+$('#fullCv').addEventListener('dblclick',ev=>{if(Date.now()-cvTouch<900||ev.target.closest('.zm')||!cur)return;if(cur.slides&&cur.slides.length)openViewer(slideAt(cur,audio.currentTime||0),true)});
 let spaceHandled=false;
 document.addEventListener('keydown',ev=>{
   if(ev.key==='Escape'){if($('#viewer'))closeViewer();else if($('#sheet'))closeShare();else setFull(false);return}
