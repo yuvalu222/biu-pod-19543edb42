@@ -314,6 +314,7 @@ nav.tabs .badge.live{background:#1FA855;min-width:10px;height:10px;padding:0;top
 #alerts .al .ok{font-style:normal;font-weight:600;color:#2B7A3D}
 #alerts .en{background:var(--surface);border:1px dashed var(--line);border-radius:16px;padding:12px 16px;display:flex;flex-direction:column;gap:8px;color:var(--muted)}
 #alerts .en button{background:var(--primary)}
+#alerts .al.news{background:var(--surface);border-color:var(--primary)}#alerts .al.news b{color:var(--fg)}#alerts .al.news button{background:var(--primary)}
 </style>
 </head>
 <body>
@@ -380,7 +381,7 @@ const I = {
 };
 const KIND={quiz:'לקראת בוחן',lesson:'שיעור',summary:'סיכום',deep:'שיעור',book:'מהספר'};
 const REQ='https://claude.ai/artifact/144aD6unSH2psfjCdadoiC';
-const BUILD='20261221225823';
+const BUILD='20261224115313';
 // דיווח תקלות מהטלפון (QA 15.12): נשלח לאותו נושא ntfy של ההתראות, בלי פרטים אישיים
 let repN=0;function repErr(e,kind){if(repN++>5)return;try{fetch('https://ntfy.sh/biu-alerts-96835321b9a4f5c15a2f20ec',{method:'POST',body:JSON.stringify({t:kind||'err',v:BUILD,m:String(e&&e.message||e).slice(0,300),s:String(e&&e.stack||'').slice(0,600),ua:navigator.userAgent,sa:!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone),u:location.search})}).catch(()=>{})}catch(x){}}
 addEventListener('error',ev=>repErr(ev.error||ev.message));addEventListener('unhandledrejection',ev=>repErr(ev.reason,'rej'));
@@ -845,15 +846,15 @@ async function alSub(ask){
 async function alAck(id){const a=alAcks();if(!a.includes(id)){a.push(id);S.set('alAcks',a)}await alPost({t:'ack',id})}
 async function renderAlerts(){
   const q=new URLSearchParams(location.search).get('ack');
-  if(q){await alAck(q);history.replaceState(null,'',location.pathname+location.hash);toast('אושר. לא יגיעו עוד התראות על הביטול הזה')}
+  if(q){await alAck(q);history.replaceState(null,'',location.pathname+location.hash);toast('אושר. לא יגיעו עוד התראות על זה')}
   let A=[];try{const r=await fetch('alerts.json?t='+Date.now(),{cache:'no-store'});if(r.ok)A=(await r.json()).alerts||[]}catch(e){}
   const today=new Date().toLocaleDateString('sv');
   const open=A.filter(a=>a.date>=today); // גם אחרי אישור: נשאר ראשון במסך עד שהיום עבר (יובל 15.12)
   const box=$('#alerts');box.textContent='';
   for(const a of open){const d=document.createElement('div');d.className='al';
-    const b=document.createElement('b');b.textContent='⚠️ '+a.title;const sp=document.createElement('span');sp.textContent=a.body||'';
-    if(alAcks().includes(a.id)){const ok=document.createElement('i');ok.className='ok';ok.textContent='✓ אישרת. ההתראות על הביטול הזה הופסקו';d.append(b,sp,ok)}
-    else{const bt=document.createElement('button');bt.type='button';bt.textContent='ראיתי, אישור';bt.onclick=async()=>{bt.disabled=true;await alAck(a.id);renderAlerts()};d.append(b,sp,bt)}
+    const b=document.createElement('b');b.textContent=(a.kind==='news'?'🎟️ ':'⚠️ ')+a.title;if(a.kind==='news')d.classList.add('news');const sp=document.createElement('span');sp.textContent=a.body||'';
+    if(alAcks().includes(a.id)){const ok=document.createElement('i');ok.className='ok';ok.textContent=a.kind==='news'?'✓ ראית':'✓ אישרת. ההתראות על הביטול הזה הופסקו';d.append(b,sp,ok)}
+    else{const bt=document.createElement('button');bt.type='button';bt.textContent=a.kind==='news'?'ראיתי':'ראיתי, אישור';bt.onclick=async()=>{bt.disabled=true;await alAck(a.id);renderAlerts()};d.append(b,sp,bt)}
     box.append(d)}
   const st=await alSub(false);
   if(st!=='ok'){const d=document.createElement('div');d.className='en';
@@ -868,7 +869,7 @@ async function renderAlerts(){
       bt.onclick=async()=>{bt.disabled=true;const r=await alSub(true);toast(r==='ok'?'ההתראות פעילות':'ההתראות לא הופעלו');renderAlerts()};d.append(bt)}
     box.append(d)}
 }
-navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.ack){alAck(e.data.ack).then(()=>{renderAlerts();scrollTo(0,0);toast('אושר. לא יגיעו עוד התראות על הביטול הזה')});checkVersion()}});
+navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.ack){alAck(e.data.ack).then(()=>{renderAlerts();scrollTo(0,0);toast('אושר. לא יגיעו עוד התראות על זה')});checkVersion()}});
 if(new URLSearchParams(location.search).get('ack'))repErr('opened from notification','open');checkVersion();
 renderAlerts();addEventListener('visibilitychange',()=>{if(!document.hidden)renderAlerts()});
 </script>

@@ -79,11 +79,20 @@ def due(a, now):
     return begin <= now < start and 7 <= now.hour < 23
 
 
+def due_news(a, st, now):
+    """חדשות מסונה: פעם אחת בלבד, בין 07:00 ל-23:00."""
+    return not st["sent"].get(a["id"]) and now.date().isoformat() <= a["date"] and 7 <= now.hour < 23
+
+
+DELIVERED = set()
+
+
 def send(sub, payload, priv):
     try:
         webpush(sub, json.dumps(payload, ensure_ascii=False), vapid_private_key=priv,
                 vapid_claims={"sub": "mailto:biu-pod-alerts@users.noreply.github.com"},
-                ttl=3600, headers={"Urgency": "high"})
+                ttl=43200 if payload.get("kind") == "news" else 3600, headers={"Urgency": "high"})
+        DELIVERED.add(payload["id"])
         return True
     except WebPushException as e:
         code = e.response.status_code if e.response is not None else None
@@ -102,7 +111,7 @@ def main():
     poll_ntfy(st)
     alerts = json.load(open("alerts.json", encoding="utf-8")).get("alerts", [])
     now = dt.datetime.now(TZ)
-    todo = [a for a in alerts if a["id"] not in st["acks"] and due(a, now)]
+    todo = [a for a in alerts if a["id"] not in st["acks"] and (due_news(a, st, now) if a.get("kind") == "news" else due(a, now))]
     # רץ פעמיים בשעה (גיבוי לריצות שגיטהאב מפיל); לא שולחים שוב אם נשלח לפני פחות מ-50 דקות
     last = st.setdefault("last", {})
     todo = [a for a in todo if now.timestamp() - last.get(a["id"], 0) >= 50 * 60]
@@ -117,7 +126,11 @@ def main():
         tomorrow = a["date"] != now.date().isoformat()
         payload = {"id": a["id"], "title": ("מחר: " if tomorrow else "היום: ") + a["title"],
                    "body": a.get("body", "") + "\nלחץ כדי לאשר שראית", "url": f"./?ack={a['id']}"}
+        if a.get("kind") == "news":
+            payload = {"id": a["id"], "kind": "news", "title": a["title"], "body": a.get("body", ""), "url": f"./?ack={a['id']}"}
         st["subs"] = [s for s in st["subs"] if send(s, payload, priv)]
+        if a.get("kind") == "news" and a["id"] not in DELIVERED:
+            continue  # לא הגיע לאף טלפון: לנסות שוב בריצה הבאה
         st["sent"][a["id"]] = st["sent"].get(a["id"], 0) + 1
         last[a["id"]] = now.timestamp()
     if json.dumps(st, sort_keys=True) != before:
