@@ -46,7 +46,8 @@
   "sona-1526-open-3112-1000": 1,
   "sona-1470-open-1001": 1,
   "task-ep-physio-l8": 1,
-  "task-ep-rosenhan": 1
+  "task-ep-rosenhan": 1,
+  "task-ep-physio-l1": 1
  },
  "welcome": [],
  "last": {
@@ -80,6 +81,7 @@
   "sona-1526-open-3112-1000": 1798619845.421447,
   "sona-1470-open-1001": 1798619845.421447,
   "task-ep-physio-l8": 1798621053.325264,
-  "task-ep-rosenhan": 1798622391.297565
+  "task-ep-rosenhan": 1798622391.297565,
+  "task-ep-physio-l1": 1798623685.581268
  }
 }
