@@ -52,7 +52,8 @@
   "task-ep-intro-t8": 1,
   "task-ep-stat-l2": 1,
   "task-due-2026-12-31": 1,
-  "task-stat-survey-0301": 1
+  "task-stat-survey-0301": 1,
+  "task-logic-ex8-10": 1
  },
  "welcome": [],
  "last": {
@@ -92,6 +93,7 @@
   "task-ep-intro-t8": 1798625542.856999,
   "task-ep-stat-l2": 1798626498.377201,
   "task-due-2026-12-31": 1798702532.113645,
-  "task-stat-survey-0301": 1798702860.498503
+  "task-stat-survey-0301": 1798702860.498503,
+  "task-logic-ex8-10": 1798702878.98604
  }
 }
