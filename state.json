@@ -50,7 +50,8 @@
   "task-ep-physio-l1": 1,
   "task-ep-intro-t6": 1,
   "task-ep-intro-t8": 1,
-  "task-ep-stat-l2": 1
+  "task-ep-stat-l2": 1,
+  "task-due-2026-12-31": 1
  },
  "welcome": [],
  "last": {
@@ -88,6 +89,7 @@
   "task-ep-physio-l1": 1798623685.581268,
   "task-ep-intro-t6": 1798625331.577159,
   "task-ep-intro-t8": 1798625542.856999,
-  "task-ep-stat-l2": 1798626498.377201
+  "task-ep-stat-l2": 1798626498.377201,
+  "task-due-2026-12-31": 1798702532.113645
  }
 }
