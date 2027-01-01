@@ -66,7 +66,8 @@
   "task-ep-stat-l9": 1,
   "task-ep-statlab-t8": 1,
   "task-ep-stat-t9": 1,
-  "task-ep-stat-l1": 1
+  "task-ep-stat-l1": 1,
+  "task-lemida-files-0101": 1
  },
  "welcome": [],
  "last": {
@@ -120,6 +121,7 @@
   "task-ep-stat-l9": 1798797038.59983,
   "task-ep-statlab-t8": 1798797052.544913,
   "task-ep-stat-t9": 1798798428.980947,
-  "task-ep-stat-l1": 1798799898.912752
+  "task-ep-stat-l1": 1798799898.912752,
+  "task-lemida-files-0101": 1798801486.355699
  }
 }
