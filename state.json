@@ -62,7 +62,8 @@
   "task-ep-stat-l3": 1,
   "sona-791-1530-registered": 1,
   "sona-1526-open-0301": 1,
-  "sona-1504-open": 1
+  "sona-1504-open": 1,
+  "task-ep-stat-l9": 1
  },
  "welcome": [],
  "last": {
@@ -112,6 +113,7 @@
   "task-ep-stat-l3": 1798789705.266917,
   "sona-791-1530-registered": 1798790764.350669,
   "sona-1526-open-0301": 1798790802.535362,
-  "sona-1504-open": 1798790830.988806
+  "sona-1504-open": 1798790830.988806,
+  "task-ep-stat-l9": 1798797038.59983
  }
 }
