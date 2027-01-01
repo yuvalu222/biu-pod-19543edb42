@@ -65,7 +65,8 @@
   "sona-1504-open": 1,
   "task-ep-stat-l9": 1,
   "task-ep-statlab-t8": 1,
-  "task-ep-stat-t9": 1
+  "task-ep-stat-t9": 1,
+  "task-ep-stat-l1": 1
  },
  "welcome": [],
  "last": {
@@ -118,6 +119,7 @@
   "sona-1504-open": 1798790830.988806,
   "task-ep-stat-l9": 1798797038.59983,
   "task-ep-statlab-t8": 1798797052.544913,
-  "task-ep-stat-t9": 1798798428.980947
+  "task-ep-stat-t9": 1798798428.980947,
+  "task-ep-stat-l1": 1798799898.912752
  }
 }
