@@ -57,7 +57,8 @@
   "task-login-3112": 1,
   "task-ep-intro-t7": 1,
   "task-ep-stat-l4": 1,
-  "task-ep-stat-l5": 1
+  "task-ep-stat-l5": 1,
+  "task-due-2027-01-01": 1
  },
  "welcome": [],
  "last": {
@@ -102,6 +103,7 @@
   "task-login-3112": 1798702899.913952,
   "task-ep-intro-t7": 1798715569.498442,
   "task-ep-stat-l4": 1798715589.163542,
-  "task-ep-stat-l5": 1798715625.11107
+  "task-ep-stat-l5": 1798715625.11107,
+  "task-due-2027-01-01": 1798788951.985775
  }
 }
